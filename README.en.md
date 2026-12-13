@@ -1,6 +1,28 @@
-# CoLayout
+# CoLayout (Linux Fork)
 
 [简体中文](README.md) | **English** · [Documentation](docs/en/index.md) · [Setup prompt](#setup-prompt) · [Layout-agent prompt](#layout-agent-prompt)
+
+> **Upstream Attribution & Fork Notice**
+>
+> This repository is a **fork** of **[zyc649/CoLayout](https://github.com/zyc649/CoLayout)** (original author: `zyc649`, MIT License) and is **not an original standalone project**. All core architecture, Qt workspace UI, Agent API, Cadence SKILL kernel, process-configuration workflow, documentation, and demo videos belong to `zyc649` and upstream contributors.
+>
+> While preserving full Windows compatibility, this fork only adds **native Linux platform support**:
+> - **Linux setup & launchers**: added `setup.sh`, `start-colayout.sh`, `tools/project.sh` (`start`/`status`/`publish`/`test`/`doctor` with `/proc` duplicate-process guard), and the Linux client launcher `templates/layout-agent/python.sh`.
+> - **Cross-platform runtime fixes**: added POSIX `fcntl.flock` locking alongside Windows `msvcrt` in `templates/layout-agent/api.py`; added detached session handling and Linux zombie (`Z`) reaping in `colayout_lite/drc/jobs.py`; loaded the PNG app icon on non-Windows in `colayout_lite/app_identity.py`; updated executable permissions in `tools/create_layout_agent.py`, Linux launcher selection in `tools/smoke_layout_client.py`, platform-aware messages, and added `tests_lite/test_linux_support.py`.
+>
+> **Linux quick start:**
+> ```bash
+> ./setup.sh                  # Install Python 3.13 venv, locked deps and virtuoso-bridge
+> ./start-colayout.sh         # Start the GUI workspace and local Agent API (desktop/VNC)
+> ./tools/project.sh status   # Check readiness and connection status
+> ./tools/project.sh test     # Run the full pytest regression suite
+> ```
+>
+> For upstream updates, issues, and original project attribution, visit [https://github.com/zyc649/CoLayout](https://github.com/zyc649/CoLayout).
+
+---
+
+> Everything below is preserved from the original upstream README of **[zyc649/CoLayout](https://github.com/zyc649/CoLayout)**.
 
 ## Video walkthroughs
 

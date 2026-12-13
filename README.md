@@ -1,6 +1,28 @@
-# CoLayout
+# CoLayout（Linux派生版 / Fork）
 
 **简体中文** | [English](README.en.md) · [文档目录](docs/zh/index.md) · [初始化提示词](#初始化提示词) · [版图 Agent 提示词](#版图-agent-提示词)
+
+> **上游来源与派生说明（Fork Notice）**
+>
+> 本仓库是基于开源项目 **[zyc649/CoLayout](https://github.com/zyc649/CoLayout)**（原作者：`zyc649`，MIT协议）创建的**派生版本（Fork）**，**并非原创项目**。CoLayout的核心架构、Qt工作区界面、Agent API、Cadence SKILL内核、工艺配置体系、文档与Bilibili演示视频均归原项目作者`zyc649`及相关上游贡献者所有。
+>
+> 本派生仓库仅在保留原有Windows完整兼容性的基础上，新增了**Linux平台原生运行支持**，具体新增与适配改动如下：
+> - **Linux安装与启动脚本**：新增`setup.sh`、`start-colayout.sh`、`tools/project.sh`（支持`start`/`status`/`publish`/`test`/`doctor`与`/proc`进程去重）及客户端隔离启动器`templates/layout-agent/python.sh`。
+> - **跨平台核心适配**：将`templates/layout-agent/api.py`的排他锁扩展为Windows（`msvcrt`）与Linux（`fcntl.flock`）双实现；修复`colayout_lite/drc/jobs.py`在Linux下的子进程会话隔离与僵尸态（`Z`）回收；在Linux端优先加载PNG应用图标（`colayout_lite/app_identity.py`）；适配`create_layout_agent.py`脚本可执行权限、`smoke_layout_client.py`启动器及跨平台报错提示，并补充`tests_lite/test_linux_support.py`测试集。
+>
+> **Linux端快速使用：**
+> ```bash
+> ./setup.sh                  # 安装Python3.13环境、锁定依赖与virtuoso-bridge
+> ./start-colayout.sh         # 启动桌面工作区与本机Agent API（需桌面或VNC环境）
+> ./tools/project.sh status   # 检查运行与连接状态
+> ./tools/project.sh test     # 运行全量pytest回归测试
+> ```
+>
+> 如需获取原版最新更新、提问或致谢原作者，请直接访问上游原仓库：[https://github.com/zyc649/CoLayout](https://github.com/zyc649/CoLayout)。
+
+---
+
+> 以下正文完整保留自上游原项目 **[zyc649/CoLayout](https://github.com/zyc649/CoLayout)** 的原始说明文档。
 
 ## 视频介绍与演示
 
