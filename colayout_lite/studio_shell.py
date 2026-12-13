@@ -3,6 +3,7 @@
 The production canvas-first workspace shell.
 All panels share one canvas, editor and history.
 """
+import os
 from PySide6.QtCore import Qt,QObject,QSize,QSignalBlocker
 from PySide6.QtGui import QAction,QActionGroup,QColor,QBrush
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QToolButton,QMenu,QSplitter,QComboBox,QToolBar,
@@ -65,7 +66,8 @@ class StudioShell(QObject):
         self.toolbar.setMinimumHeight(40);self.toolbar.setMinimumWidth(0)
         brand=QLabel('CoLayout');brand.setObjectName('compactBrand');brand.setContentsMargins(10,0,10,0);self.toolbar.addWidget(brand)
         self.mode_badge=QLabel('离线试用');self.mode_badge.setObjectName('compactSyncBadge')
-        self.mode_badge.setToolTip('此窗口不使用远端通信。请通过“启动CoLayout工作区.cmd”打开正式工作区。')
+        launcher='Start-CoLayout.cmd' if os.name=='nt' else './start-colayout.sh'
+        self.mode_badge.setToolTip(f'此窗口不使用远端通信。请通过“{launcher}”打开正式工作区。')
         self.mode_badge_action=self.toolbar.addWidget(self.mode_badge)
         self.mode_badge_action.setVisible(not getattr(self.window,'remote_enabled',True))
         file=self.menu_button('文件','file')

@@ -8,10 +8,13 @@ from PySide6.QtGui import QIcon
 
 APPLICATION_ID = 'CoLayout.Lite.Workspace'
 ICON_PATH = Path(__file__).resolve().parent/'assets/branding/colayout-e2.ico'
+PNG_ICON_PATH = Path(__file__).resolve().parent/'assets/branding/colayout-e2.png'
 
 
 @lru_cache(maxsize=1)
 def application_icon():
+    if sys.platform!='win32' and PNG_ICON_PATH.is_file():
+        return QIcon(str(PNG_ICON_PATH))
     return QIcon(str(ICON_PATH))
 
 

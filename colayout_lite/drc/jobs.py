@@ -1,4 +1,5 @@
 """Persistent asynchronous jobs for UI and agents; no implicit layout commits."""
+from pathlib import Path
 from uuid import uuid4
 import subprocess,sys,os
 from ..paths import ROOT
@@ -8,6 +9,27 @@ from .models import validate_context
 
 
 BASE=ROOT/'artifacts/drc/jobs'
+_LAUNCHED={}
+
+
+def _is_linux_zombie(pid):
+    if sys.platform!='linux' or not isinstance(pid,int) or pid<=0:return False
+    try:
+        stat=Path(f'/proc/{pid}/stat').read_text(encoding='ascii',errors='ignore')
+        right=stat.rfind(')')
+        return right!=-1 and stat[right+2:right+3]=='Z'
+    except OSError:
+        return False
+
+
+def _worker_alive(pid):
+    proc=_LAUNCHED.get(pid)
+    poll=getattr(proc,'poll',None)
+    if callable(poll) and poll() is not None:
+        _LAUNCHED.pop(pid,None)
+    from virtuoso_bridge.transport.tunnel import _pid_is_alive
+    if not _pid_is_alive(pid):return False
+    return not _is_linux_zombie(pid)
 
 def job_folder(job_id):
     import re
@@ -39,7 +61,10 @@ def start(w,technology,profile,region,engine,*,scope_id=...,result_limit=None):
     write_json(folder/'state.json',initial)
     with (folder/'worker.log').open('w',encoding='utf8') as log:
         process=subprocess.Popen([sys.executable,'-X','utf8','-m','colayout_lite.drc.worker',uid],cwd=ROOT,
-            stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+            stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0,
+            start_new_session=os.name!='nt')
+    if os.name!='nt' and callable(getattr(process,'poll',None)):_LAUNCHED[process.pid]=process
     try:
         write_json(folder/'launcher.json',{'pid':process.pid})
         from ..model import digest
@@ -78,10 +103,9 @@ def status(job_id):
         raise
     launcher=folder/'launcher.json'
     if state['status'] not in ('completed','failed','cancelled') and launcher.exists():
-        # This project helper uses OpenProcess on Windows, never os.kill(pid,0).
-        from virtuoso_bridge.transport.tunnel import _pid_is_alive
+        # Uses OpenProcess on Windows and zombie-safe PID probing on Linux.
         pid=read_json(launcher)['pid']
-        if not _pid_is_alive(pid):
+        if not _worker_alive(pid):
             # Re-read after observing exit to avoid racing the final atomic write.
             if terminal.exists():return read_json(terminal)
             state=read_json(folder/'state.json')

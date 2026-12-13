@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -47,6 +48,7 @@ def create(folder,*,update=False,offline=False):
             preserved.append(name);continue
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(content);managed[name]=content_hash(content)
+        if os.name!='nt' and target.suffix=='.sh':target.chmod(0o755)
     for name in ('runtime','outputs','requests','workspaces','feedback'):(folder/name).mkdir(exist_ok=True)
     write_json_atomic(folder/'installation.json',{'schema_version':'colayout-customer-runtime-1',
         'python_executable':config['python_executable'],'connection_mode':'local-descriptor'})

@@ -1,6 +1,6 @@
 """Shared canvas controllers over the public local API."""
 from __future__ import annotations
-import argparse,json,traceback
+import argparse,json,os,traceback
 from pathlib import Path
 from PySide6.QtCore import Qt,Signal,QTimer,QSignalBlocker
 from PySide6.QtGui import QFont
@@ -140,7 +140,9 @@ class Window(QMainWindow):
         self.status.setText('本地黑盒：'+('不透明','半透明','透视')[level]+' · '+modifier+'+滚轮切换，仅影响显示')
 
     def native(self):
-        if not getattr(self,'remote_enabled',True):raise LiteError('OFFLINE_TRIAL','当前窗口是离线试用副本。请通过“启动CoLayout工作区.cmd”打开正式工作区使用通信。')
+        if not getattr(self,'remote_enabled',True):
+            launcher='Start-CoLayout.cmd' if os.name=='nt' else './start-colayout.sh'
+            raise LiteError('OFFLINE_TRIAL',f'当前窗口是离线试用副本。请通过“{launcher}”打开正式工作区使用通信。')
         if self.adapter is None:self.adapter=Adapter(NativeTransport(self.connection_config,
             progress=lambda message:self.job.progress.emit(message) if self.job else None))
         self.adapter.native.progress=lambda message:self.job.progress.emit(message) if self.job else None
